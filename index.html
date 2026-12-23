@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f11">
+<link rel="manifest" href="manifest.json">
+<title>TOTO Trader 10 Tahun</title>
+<style>
+:root{--bg:#0e0f11;--card:#17191d;--g:#1fbf75;--r:#ef5350;--y:#f2b94b;--m:#8b93a1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#eceff4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#app{height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.top h1{margin:0;font-size:22px;line-height:1.1}.top small{color:var(--m);font-size:12px}
+.px{text-align:right}.px b{display:block;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.px span{font-size:13px;font-variant-numeric:tabular-nums}
+.up{color:var(--g)}.dn{color:var(--r)}
+#wrap{position:relative;flex:1;min-height:190px;margin:8px 0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#tt{position:absolute;left:8px;right:8px;top:6px;padding:9px 12px;border-radius:10px;background:rgba(23,25,29,.94);font-size:14px;line-height:1.35;display:none;border-left:4px solid var(--y)}
+#tt.g{border-color:var(--g)}#tt.r{border-color:var(--r)}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.st div{background:var(--card);border-radius:10px;padding:7px 9px}
+.st small{display:block;color:var(--m);font-size:11px}.st b{font-size:14px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:6px;margin-top:8px}
+button{font:inherit;border:0;color:#fff;border-radius:10px;height:46px;cursor:pointer}
+button:disabled{opacity:.4}
+.ctl{flex:1;background:#262a31;font-weight:600;font-size:15px}
+.chip{flex:1;height:36px;background:var(--card);color:var(--m);font-size:14px;font-weight:600}
+.chip.on{background:#2a3140;color:#fff;outline:1.5px solid #5b7cff}
+.buy,.sell{flex:1;height:56px;font-size:18px;font-weight:800}
+.buy{background:var(--g);color:#06241a}.sell{background:var(--r)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);background:#1b1e24;border-radius:14px;padding:20px;line-height:1.5;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.card h2{margin:0 0 8px;font-size:22px}.card p{margin:6px 0;font-size:14px;color:#c9ced8}
+.card button{width:100%;margin-top:12px;background:var(--g);color:#06241a;font-weight:800;font-size:18px;height:52px}
+input{-webkit-user-select:text;user-select:text}
+.mode{flex:1.3;background:var(--card);height:42px;font-size:14px;font-weight:700;padding:0 12px;display:flex;justify-content:space-between;align-items:center}
+.inp{flex:1;height:42px;background:var(--card);border-radius:10px;display:flex;align-items:center;padding:0 8px;gap:4px;font-size:12px;color:var(--m)}
+.inp input{width:100%;min-width:0;background:transparent;border:0;color:#fff;font:inherit;font-size:15px;font-weight:700;text-align:right;outline:0}
+#ords{display:flex;gap:6px;overflow-x:auto;margin-top:6px}#ords span{flex:none;background:#262a31;border-radius:14px;padding:5px 11px;font-size:12px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:5}
+#sheet .in{width:100%;max-height:88dvh;overflow:auto;background:#26282c;border-radius:22px 22px 0 0;padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.hd{width:60px;height:5px;border-radius:3px;background:#555;margin:0 auto 12px}
+.sec{font-size:19px;font-weight:800;margin:12px 0 4px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #34373d}
+.opt .t{flex:1}.opt b{display:block;font-size:16px}.opt small{color:var(--m);font-size:13px;line-height:1.35;display:block}
+.rd{width:26px;height:26px;border-radius:50%;border:2px solid #777;flex:none}.on>.rd{border-color:var(--g);background:radial-gradient(var(--g) 45%,transparent 50%)}
+.tg{width:48px;height:28px;border-radius:14px;background:#555;position:relative;flex:none}.tg:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.on>.tg{background:var(--g)}.on>.tg:after{left:23px}
+.sub{display:none;gap:6px;padding:8px 0}.sub.show{display:flex}
+.hide{display:none!important}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div id="app">
+ <div class="top"><div><h1>TOTO</h1><small>Surya Toto Indonesia Tbk.</small><br><small id="tm">Tahun 1</small><br><small id="nd" style="color:#f2b94b"></small></div>
+  <div class="px"><b id="pr">500</b><span id="ch">0 (0,00%)</span></div></div>
+ <div id="wrap"><canvas id="cv"></canvas><div id="tt"></div></div>
+ <div class="st">
+  <div><small>Kas</small><b id="kas"></b></div><div><small>Saham (lot)</small><b id="lot"></b></div><div><small>Total aset</small><b id="tot"></b></div>
+  <div><small>Untung/rugi posisi</small><b id="pl"></b></div><div><small>Dividen diterima</small><b id="dv"></b></div><div><small>Harga rata-rata</small><b id="avg"></b></div>
+ </div>
+ <div class="row"><button class="ctl" id="play">▶ Mulai</button><button class="ctl" id="spd" style="flex:.6">1x</button><button class="ctl" id="stp" style="flex:.8">+1 minggu</button></div>
+ <div class="row" id="chips"><button class="chip" data-l="10">10 lot</button><button class="chip on" data-l="100">100 lot</button><button class="chip" data-l="1000">1.000 lot</button><button class="chip" data-l="0">Maks</button></div>
+ <div id="ords"></div>
+ <div class="row"><button class="mode" id="mode"><span id="modeT">Fast Order</span><span>▾</span></button><div class="inp hide" id="lpBox"><span>Limit</span><input id="lp" type="number" inputmode="numeric"></div><div class="inp hide" id="tgBox"><span>Trigger</span><input id="tg" type="number" inputmode="numeric"></div></div>
+ <div class="row"><button class="buy" id="buy">BELI</button><button class="sell" id="sell">JUAL</button></div>
+</div>
+<div id="sheet" class="hide"><div class="in"><div class="hd"></div>
+ <div class="sec">Order Types</div><div id="types"></div>
+ <div class="sec">Additional Setting</div>
+ <div class="opt" id="oSplit"><div class="t"><b>Split Order</b><small>Bagi order menjadi beberapa order yang lebih kecil, satu bagian per minggu</small></div><div class="tg"></div></div>
+ <div class="sub" id="sSplit"><div class="inp"><span>Jumlah bagian</span><input id="nSplit" type="number" value="4"></div></div>
+ <div class="opt" id="oVol"><div class="t"><b>Trigger Volume</b><small>Order dikirim jika sisa lot antrean beli mencapai jumlah yang ditentukan. Antrean saat ini: <b style="display:inline" id="bq"></b> lot</small></div><div class="tg"></div></div>
+ <div class="sub" id="sVol"><div class="inp"><span>Sisa lot ≤</span><input id="nVol" type="number" value="3000"></div></div>
+ <div class="opt" id="oSl"><div class="t"><b>Stop Loss/Take Profit</b><small>Jual otomatis semua saham untuk lindungi profit atau batasi kerugian, dihitung dari harga rata-rata</small></div><div class="tg"></div></div>
+ <div class="sub" id="sSl"><div class="inp"><span>Stop loss %</span><input id="nSl" type="number" value="10"></div><div class="inp"><span>Take profit %</span><input id="nTp" type="number" value="20"></div></div>
+ <button class="ctl" id="shut" style="width:100%;margin-top:10px">Selesai</button></div></div>
+<div id="intro" class="card"><h2>TOTO Trader</h2>
+ <p>Mainkan saham TOTO dari awal grafik (Mar 2003) sampai Des 2026, dengan modal Rp 50.000.000. Harga bergerak per minggu mengikuti bentuk grafik bulanannya (sudah disesuaikan stock split).</p>
+ <p>Dividen memakai <b>data asli TOTO</b>: 40 pembagian dari Jul 2003 sampai Des 2026 (nominal disesuaikan stock split). Anda berhak jika memegang saham sampai <b>cum date</b>, dan uang cair di tanggal pembayaran. 1 lot = 100 lembar. Fee beli 0,15%, jual 0,25%.</p>
+ <p>Ada order otomatis: Limit, Limit If Touched, Split Order, Trigger Volume, dan Stop Loss/Take Profit lewat menu Order Types.</p>
+ <p style="font-size:12px;color:#8b93a1">Kurva harga adalah perkiraan dari tampilan grafik, bukan data transaksi asli. Tanggal cum dan bayar dividen sebelum 2015 diperkirakan dari tanggal ex-dividen.</p>
+ <button id="go">Mulai bermain</button></div>
+<div id="end" class="card hide"><h2>Selesai: 2003–2026</h2><div class="big" id="e1"></div><p id="e2"></p><button id="again">Main lagi</button></div>
+<script>
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=n=>Math.round(n).toLocaleString('id-ID'),rp=n=>'Rp '+num(n),pc=n=>(n>=0?'+':'')+n.toFixed(2).replace('.',',')+'%';
+const CAP=50e6,FB=.0015,FS=.0025,WK=52,PRE=721,END=PRE+520;
+// dividen asli TOTO per lembar: [cum date, tanggal bayar, Rp]
+const T0=Date.UTC(2003,2,7),DAY=864e5,fd=ms=>new Date(ms).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const fn=n=>String(n).replace('.',','),iso=ms=>new Date(ms).toISOString().slice(0,10);
+// 2003-2014: hanya tanggal ex-dividen yang diketahui; cum = hari bursa sebelumnya, bayar = ex + 14/20 hari (perkiraan). Nominal sudah disesuaikan 2x stock split 1:10
+const EST=[['2003-07-02',2],['2004-07-02',2],['2005-07-01',2],['2006-06-23',3],['2007-06-29',4],['2008-07-08',3.5],['2009-07-13',3.5],['2010-06-28',12],['2010-12-20',7],['2011-07-04',8],['2011-12-21',10],['2012-06-25',10],['2012-12-21',10],['2013-07-01',10],['2013-12-23',10],['2014-06-24',10],['2014-12-10',5]]
+ .map(([x,d])=>{const ex=Date.parse(x);let c=ex-DAY;while([0,6].includes(new Date(c).getUTCDay()))c-=DAY;return[iso(c),iso(ex+([10,11].includes(new Date(ex).getUTCMonth())?20:14)*DAY),d]});
+const DV=[...EST,['2015-05-21','2015-06-12',7],['2015-12-03','2015-12-29',5],['2016-06-13','2016-06-30',7],['2016-11-21','2016-12-16',5],['2017-06-13','2017-07-06',3],['2017-11-27','2017-12-21',5],['2018-06-08','2018-07-05',8],['2018-11-15','2018-12-12',10],['2019-05-31','2019-06-21',8],['2019-11-15','2019-12-10',3],['2020-08-11','2020-08-26',3],['2021-06-04','2021-06-16',5],['2021-12-01','2021-12-15',5],['2022-06-03','2022-06-22',7],['2022-11-29','2022-12-12',10],['2023-06-07','2023-06-16',10],['2023-11-22','2023-12-14',9],['2024-06-11','2024-06-28',9],['2024-11-21','2024-12-12',12],['2025-06-16','2025-07-01',12],['2025-11-25','2025-12-16',10],['2026-06-11','2026-06-25',13],['2026-11-24','2026-12-15',10]]
+ .map(([c,p,d])=>{const cw=Math.floor((Date.parse(c)-T0)/(7*DAY));return{c,dps:d,cw,pw:Math.max(Math.ceil((Date.parse(p)-T0)/(7*DAY)),cw+1),ent:0}});
+// kurva harga 10 tahun: [tahun, harga]
+const K10=[[0,500],[.18,478],[.67,400],[1,385],[1.36,360],[1.65,266],[1.85,335],[2.1,448],[2.34,402],[2.64,328],[2.98,295],[3.18,245],[3.24,184],[3.5,228],[3.97,285],[4.05,205],[4.3,210],[4.7,200],[4.95,242],[5.3,202],[5.48,338],[5.8,293],[5.93,292],[6.38,228],[6.87,236],[7.26,228],[7.4,202],[7.85,245],[8.3,200],[8.8,298],[9.33,275],[9.48,202],[9.73,242],[10,232]];
+const KA=[[2003.18,24],[2003.6,22],[2004.2,27],[2005,30],[2006.5,35],[2008,39],[2009,42],[2010,45],[2010.45,52],[2010.62,86],[2010.72,105],[2010.78,190],[2011,183],[2011.3,165],[2011.6,215],[2011.85,250],[2012,305],[2012.1,325],[2012.25,230],[2012.4,300],[2012.55,380],[2012.65,330],[2012.8,360],[2013,400],[2013.3,385],[2013.6,380],[2014,370],[2014.3,330],[2014.6,390],[2015,400],[2015.15,450],[2015.35,400],[2015.55,480],[2015.7,600],[2015.9,728],[2016.05,640],[2016.2,600],[2016.4,560],[2016.55,520],[2016.65,690],[2016.75,560],[2016.9,505]];
+const KP=KA.map(([y,p])=>[(y-2003.18)*52.18,p]).concat(K10.map(([t,p])=>[PRE+t*WK,p]));
+const P=(()=>{let a=20;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const o=[];let n=0;
+ for(let i=0;i<=END;i++){let k=0;while(k<KP.length-2&&KP[k+1][0]<i)k++;
+  const [t0,p0]=KP[k],[t1,p1]=KP[k+1],f=clamp((i-t0)/(t1-t0),0,1),b=p0+(p1-p0)*f;
+  const g=Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.283*r());n=.55*n+.8*g;
+  o.push(clamp(Math.round(b+b*.022*Math.sin(Math.PI*f)*n),18,740))}
+ o[0]=24;o[END]=232;return o})();
+// pembanding: beli di awal lalu tahan, plus dividen
+function bench(){const l=Math.floor(CAP/(P[0]*100*(1+FB))),sh=l*100;let c=CAP-sh*P[0]*(1+FB);
+ for(const e of DV)c+=e.dps*sh;return c+sh*P[END]}
+let i,cash,sh,basis,divT,mk,playing,speed,sel,acc=0,lastT=0,done,mode="fast",oid=0,orders=[];
+const ev=[],S={split:0,vol:0,sl:0};
+const bq=k=>{const x=Math.sin(k*12.9898)*43758.5453;return Math.round(500+(x-Math.floor(x))*9500)};
+function fresh(){i=0;cash=CAP;sh=0;basis=0;divT=0;mk=[];orders=[];ev.length=0;oid=0;DV.forEach(e=>e.ent=0);playing=false;speed=4;sel=100;done=false;
+ $('play').textContent='▶ Mulai';$('spd').textContent='4x';$('end').classList.add('hide');
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.l==='100'));ui()}
+function toast(m,c,ms){const e=$('tt');e.innerHTML=m;e.className=c||'';e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',ms||2200)}
+function setPlay(v){playing=v&&!done;$('play').textContent=playing?'⏸ Jeda':(i===0?'▶ Mulai':'▶ Lanjut')}
+function flush(){if(!ev.length)return;const t=ev.join('<br>');toast(t,'g',/Cum date|Dividen/.test(t)?4200:2800);ev.length=0}
+function step(){
+ if(done||i>=END)return;
+ for(const e of DV)if(e.cw===i)e.ent=sh;
+ i++;runOrders(false);protect();
+ for(const e of DV){
+  if(e.pw===i&&e.ent){const amt=e.dps*e.ent;cash+=amt;divT+=amt;mk.push({i,t:'d'});ev.push('<b>Dividen cair</b>: Rp '+fn(e.dps)+' × '+num(e.ent)+' lembar = <b>'+rp(amt)+'</b>')}
+  if(e.cw===i){ev.push('<b>Cum date dividen Rp '+fn(e.dps)+'/lembar</b> ('+(e.dps/P[i]*100).toFixed(1).replace('.',',')+'% dari harga). Pegang saham sebelum lanjut agar berhak.');setPlay(false)}}
+ if(i===END)finish();
+ flush();ui()}
+function exec(side,l,p){
+ if(side==='b'){l=Math.min(l,Math.floor(cash/(p*100*(1+FB))));if(l<1)return 0;const c=l*100*p*(1+FB);cash-=c;sh+=l*100;basis+=c}
+ else{l=Math.min(l,sh/100);if(l<1)return 0;const q=l*100;cash+=q*p*(1-FS);basis*=1-q/sh;sh-=q;if(sh<=0){sh=0;basis=0}}
+ mk.push({i,t:side});return l}
+const MN={market:'Market',limit:'Limit',lit:'LIT'};
+function desc(o){return (o.side==='b'?'BELI ':'JUAL ')+num(o.left)+' lot · '+(o.mode==='limit'?'Limit '+num(o.lim):o.mode==='lit'?'LIT '+num(o.trg)+'→'+num(o.lim):'Market')+(o.split>1?' · ×'+o.split:'')+(o.vol?' · vol≤'+num(o.vol):'')}
+function place(side){
+ if(done)return;const p=P[i];
+ let l=sel===0?(side==='b'?Math.floor(cash/(p*100*(1+FB))):sh/100):sel;if(side==='s')l=Math.min(l,sh/100);
+ if(l<1){toast(side==='b'?'Kas tidak cukup untuk 1 lot ('+rp(p*100)+').':'Anda belum punya saham.','r');return}
+ if(mode==='fast'){const f=exec(side,l,p);toast((side==='b'?'Beli ':'Jual ')+num(f)+' lot @ '+num(p),side==='b'?'g':'',1400);ui();return}
+ const lim=+$('lp').value||p,trg=+$('tg').value||p;
+ const o={id:++oid,side,lots:l,left:l,mode,lim,trg,trig:mode!=='lit',split:S.split?clamp(+$('nSplit').value|0,2,20):1,vol:S.vol?(+$('nVol').value||0):0};
+ orders.push(o);ev.push('Order dipasang: '+desc(o));runOrders(true);flush();ui()}
+function runOrders(first){
+ const p=P[i],pp=P[Math.max(0,i-1)];
+ for(const o of orders.slice()){
+  if(!o.trig&&(first?p===o.trg:(pp-o.trg)*(p-o.trg)<=0)){o.trig=true;ev.push('Trigger '+num(o.trg)+' tersentuh')}
+  if(!o.trig)continue;
+  if(o.vol&&bq(i)>o.vol)continue;
+  if(!(o.mode==='market'||(o.side==='b'?p<=o.lim:p>=o.lim)))continue;
+  const f=exec(o.side,Math.min(o.left,Math.ceil(o.lots/o.split)),p);
+  if(!f){orders.splice(orders.indexOf(o),1);ev.push('Order dibatalkan: '+(o.side==='b'?'kas':'saham')+' tidak cukup');continue}
+  o.left-=f;ev.push((o.side==='b'?'Beli ':'Jual ')+num(f)+' lot @ '+num(p)+' ('+MN[o.mode]+')');
+  if(o.left<=0)orders.splice(orders.indexOf(o),1)}}
+function protect(){
+ if(!S.sl||!sh)return;const p=P[i],pl=(p/(basis/sh)-1)*100,sl=+$('nSl').value||0,tp=+$('nTp').value||0;
+ const a=sl>0&&pl<=-sl,b=tp>0&&pl>=tp;
+ if(a||b){const l=sh/100;exec('s',l,p);ev.push((a?'Stop Loss':'Take Profit')+' terpicu ('+pc(pl)+'): jual semua '+num(l)+' lot @ '+num(p));setPlay(false)}}
+function renderOrders(){$('ords').innerHTML=orders.map(o=>'<span data-id="'+o.id+'">'+desc(o)+' ✕</span>').join('')}
+function finish(){done=true;setPlay(false);const v=cash+sh*P[END],b=bench(),r=(v/CAP-1)*100,d=v-b;
+ $('e1').textContent=rp(v);
+ $('e2').innerHTML='Hasil: <b class="'+(r>=0?'up':'dn')+'">'+pc(r)+'</b> dari modal Rp 50 juta<br>Total dividen: '+rp(divT)+'<br>Beli di awal lalu tahan 10 tahun: '+rp(b)+' ('+pc((b/CAP-1)*100)+')<br>'+
+  (d>=0?'Anda unggul '+rp(d)+' dari strategi tahan.':'Anda kalah '+rp(-d)+' dari strategi tahan.');
+ setTimeout(()=>$('end').classList.remove('hide'),1500)}
+function ui(){
+ const p=P[i],pv=P[Math.max(0,i-1)],val=cash+sh*p;
+ $('tm').textContent='Tahun '+(Math.floor(i/WK)+1)+' · '+fd(T0+i*7*DAY);const nx=DV.find(e=>e.cw>=i);$('nd').textContent=nx?'Dividen berikutnya Rp '+fn(nx.dps)+' · cum '+fd(Date.parse(nx.c)):'Tidak ada dividen lagi';
+ $('pr').textContent=num(p);const d=p-pv;$('ch').className=(p>=P[0]?'up':'dn');
+ $('ch').textContent=(p-P[0]>=0?'+':'')+num(p-P[0])+' ('+pc((p/P[0]-1)*100)+') sejak awal';
+ $('kas').textContent=rp(cash);$('lot').textContent=num(sh/100);$('tot').textContent=rp(val);
+ const pl=basis?((sh*p-basis)/basis)*100:0;$('pl').textContent=sh?pc(pl):'-';$('pl').className=sh?(pl>=0?'up':'dn'):'';
+ $('dv').textContent=rp(divT);$('avg').textContent=sh?num(basis/sh):'-';
+ $('buy').disabled=$('sell').disabled=$('stp').disabled=$('play').disabled=done;
+ renderOrders();draw()}
+const cv=$('cv'),cx=cv.getContext('2d');
+function draw(){
+ const r=cv.getBoundingClientRect(),w=r.width,h=r.height,d=Math.min(devicePixelRatio||1,2);
+ if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+ const L=4,Rr=38,T=8,B=18,X=k=>L+(w-L-Rr)*k/END,Y=p=>T+(h-T-B)*(1-p/800);
+ cx.font='11px system-ui';cx.fillStyle='#8b93a1';cx.strokeStyle='#2a2e36';cx.lineWidth=1;cx.setLineDash([4,4]);
+ for(const g of[200,400,600]){cx.beginPath();cx.moveTo(L,Y(g));cx.lineTo(w-Rr,Y(g));cx.stroke();cx.fillText(g,w-Rr+6,Y(g)+4)}
+ cx.setLineDash([]);cx.textAlign='center';
+ for(const yr of[2005,2010,2015,2020,2025]){const x=X((Date.UTC(yr,0,1)-T0)/(7*DAY));cx.fillText(yr,x,h-4);cx.strokeStyle='#1f2228';cx.beginPath();cx.moveTo(x,T);cx.lineTo(x,h-B);cx.stroke()}
+ cx.textAlign='left';
+ const up=P[i]>=P[Math.max(0,i-26)],c=up?'#1fbf75':'#ef5350';
+ cx.beginPath();for(let k=0;k<=i;k++)k?cx.lineTo(X(k),Y(P[k])):cx.moveTo(X(k),Y(P[k]));
+ cx.strokeStyle=c;cx.lineWidth=1.8;cx.stroke();
+ cx.lineTo(X(i),h-B);cx.lineTo(X(0),h-B);cx.closePath();
+ const gr=cx.createLinearGradient(0,T,0,h-B);gr.addColorStop(0,up?'rgba(31,191,117,.28)':'rgba(239,83,80,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fill();
+ for(const m of mk){const x=X(m.i),y=Y(P[m.i]);
+  if(m.t==='d'){cx.fillStyle='#f2b94b';cx.beginPath();cx.arc(x,h-B-8,7,0,6.3);cx.fill();cx.fillStyle='#1a1300';cx.font='bold 9px system-ui';cx.textAlign='center';cx.fillText('D',x,h-B-5);cx.textAlign='left'}
+  else{cx.fillStyle=m.t==='b'?'#1fbf75':'#ef5350';cx.beginPath();if(m.t==='b'){cx.moveTo(x,y+4);cx.lineTo(x-5,y+13);cx.lineTo(x+5,y+13)}else{cx.moveTo(x,y-4);cx.lineTo(x-5,y-13);cx.lineTo(x+5,y-13)}cx.fill()}}
+ cx.setLineDash([6,4]);cx.lineWidth=1;
+ for(const o of orders){if(o.mode==='market')continue;const ls=[[o.lim,o.side==='b'?'#1fbf75':'#ef5350']];if(!o.trig)ls.push([o.trg,'#f2b94b']);
+  for(const q of ls){cx.strokeStyle=q[1];cx.beginPath();cx.moveTo(L,Y(q[0]));cx.lineTo(w-Rr,Y(q[0]));cx.stroke()}}
+ cx.setLineDash([]);
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(X(i),Y(P[i]),3.5,0,6.3);cx.fill();
+}
+addEventListener('resize',draw);
+$('go').onclick=()=>{$('intro').classList.add('hide');setPlay(true)};
+$('play').onclick=()=>setPlay(!playing);
+$('spd').onclick=()=>{speed=speed>=16?1:speed*2;$('spd').textContent=speed+'x'};
+$('stp').onclick=()=>{setPlay(false);step()};
+$('buy').onclick=()=>place('b');$('sell').onclick=()=>place('s');
+const TYPES=[['fast','Fast Order','Beli dan jual langsung satu ketukan di harga saat ini. Pengaturan tambahan tidak berlaku.'],['market','Market Order','Beli atau jual dengan harga terbaik saat ini'],['limit','Limit Order','Order menunggu sampai harga mencapai harga limit'],['lit','Limit If Touched','Jika TOTO menyentuh trigger price, limit order akan dijalankan']];
+function setMode(k){mode=k;$('modeT').textContent=TYPES.find(t=>t[0]===k)[1];
+ $('lpBox').classList.toggle('hide',k!=='limit'&&k!=='lit');$('tgBox').classList.toggle('hide',k!=='lit');
+ $('lp').value=$('tg').value=P[i];
+ $('buy').textContent=k==='fast'?'BELI':'PASANG BELI';$('sell').textContent=k==='fast'?'JUAL':'PASANG JUAL';
+ $('types').innerHTML=TYPES.map(t=>'<div class="opt'+(t[0]===k?' on':'')+'" data-k="'+t[0]+'"><div class="t"><b>'+t[1]+'</b><small>'+t[2]+'</small></div><div class="rd"></div></div>').join('')}
+function tgl(id,sub,key){$(id).onclick=()=>{S[key]=!S[key];$(id).classList.toggle('on',S[key]);$(sub).classList.toggle('show',S[key])}}
+tgl('oSplit','sSplit','split');tgl('oVol','sVol','vol');tgl('oSl','sSl','sl');
+$('mode').onclick=()=>{setPlay(false);$('bq').textContent=num(bq(i));$('sheet').classList.remove('hide')};
+$('shut').onclick=()=>$('sheet').classList.add('hide');
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.add('hide')};
+$('types').onclick=e=>{const o=e.target.closest('.opt');if(o)setMode(o.dataset.k)};
+$('ords').onclick=e=>{const q=e.target.closest('span');if(q){orders=orders.filter(o=>o.id!==+q.dataset.id);ui()}};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel=+b.dataset.l;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))};
+$('again').onclick=()=>{fresh();setMode(mode);$('intro').classList.remove('hide')};
+function loop(n){const dt=Math.min(100,n-lastT);lastT=n;if(playing){acc+=dt;const v=450/speed;while(acc>=v&&playing){acc-=v;step()}}requestAnimationFrame(loop)}
+fresh();setMode('fast');$('intro').classList.remove('hide');requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
